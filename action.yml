@@ -1,0 +1,29 @@
+name: "agentstat — AI Agent Repo Inventory"
+description: "Summarize AI Agent assets (context files, SKILL.md, MCP servers, prompts, eval JSONL, A2A cards) and token footprint in CI."
+author: "farryq"
+branding:
+  icon: "activity"
+  color: "purple"
+
+inputs:
+  dir:
+    description: "Repository directory to scan"
+    required: false
+    default: "."
+  min-score:
+    description: "Optional minimum readiness score (0-100)"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Scan AI Agent repo inventory
+      shell: bash
+      run: |
+        ARGS=("${{ inputs.dir }}")
+        if [ -n "${{ inputs.min-score }}" ]; then
+          ARGS+=(--min-score "${{ inputs.min-score }}")
+        fi
+        npx -y @farryq/agentstat "${ARGS[@]}" --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+        npx -y @farryq/agentstat "${ARGS[@]}" --ci
